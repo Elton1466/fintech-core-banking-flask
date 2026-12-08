@@ -42,6 +42,16 @@
 					<h1 class="h1 mb-3 fw-bold text-white text-center">Abra agora sua Conta Digital</h1>
 					<h5 class="h5 mb-3 fw-normal text-white text-center">Informe os dados a seguir</h5>
 					<div class="form-card2">
+						{% with messages = get_flashed_messages(with_categories=true) %}
+						{% if messages %}
+						{% for category, message in messages %}
+						<div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+							{{ message }}
+							<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+						</div>
+						{% endfor %}
+						{% endif %}
+						{% endwith %}
 						<form action="{{ url_for('auth.abrir_conta') }}" method="POST" class="needs-validation" novalidate>
 							<div class="form-floating mb-3">
 								<input

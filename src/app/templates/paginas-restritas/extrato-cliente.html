@@ -1,22 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="h-100">
 	<head>
-		<title>IFSP - Extrato</title>
+		<title>IFSP Bank — Extrato</title>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
-		<link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}" type="image/x-icon/">
+		<link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}" type="image/png">
 	</head>
 	<body class="d-flex flex-column h-100">
 		<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
 			<a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="{{ url_for('conta.area_do_cliente') }}">
-				<img src="{{ url_for('static', filename='images/logo4.png') }}"
-					alt="logo"
-					height="40px"
-					width="160px"
-				/>
+				<img src="{{ url_for('static', filename='images/logo4.png') }}" alt="IFSP Bank" />
 			</a>
 			<button
 				class="navbar-toggler position-absolute d-md-none collapsed"
@@ -25,98 +21,142 @@
 				data-bs-target="#sidebarMenu"
 				aria-controls="sidebarMenu"
 				aria-expanded="false"
-				aria-label="Toggle navigation"
+				aria-label="Alternar navegação"
 			>
-			<span class="navbar-toggler-icon"></span>
+				<span class="navbar-toggler-icon"></span>
 			</button>
 			<div class="navbar-nav w-100">
-				<div class="nav-item text-nowrap d-flex justify-content-end">
-					<span class="nav-link px-3">Olá, {{ cliente.nome }}</span>
+				<div class="nav-item text-nowrap d-flex align-items-center justify-content-end gap-2 px-2">
+					<span class="nav-link px-2"><i class="bi bi-person-circle"></i> Olá, {{ cliente.nome }}</span>
 					<a class="nav-link px-3" href="{{ url_for('conta.logout') }}">Sair <i class="bi bi-box-arrow-right"></i></a>
 				</div>
 			</div>
 		</header>
+
 		<div class="container-fluid flex-grow-1">
 			<div class="row h-100">
 				<nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
-					<div class="position-sticky pt-3">
-						<h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
-							<span><i class="bi bi-wallet2"></i> Conta</span>
+					<div class="position-sticky pt-2">
+						<h6 class="sidebar-heading d-flex justify-content-between align-items-center text-muted text-uppercase">
+							<span><i class="bi bi-wallet2 me-1"></i> Conta</span>
 						</h6>
 						<ul class="nav flex-column">
-							<li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url_for('conta.area_do_cliente') }}"><i class="bi bi-cash-coin"></i> Saldo</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.extrato') }}"><i class="bi bi-receipt"></i> Extrato</a>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('conta.area_do_cliente') }}">
+									<i class="bi bi-cash-coin"></i> Saldo
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link active" aria-current="page" href="{{ url_for('conta.extrato') }}">
+									<i class="bi bi-receipt"></i> Extrato
+								</a>
 							</li>
 						</ul>
-						<h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
-							<span><i class="bi bi-arrow-down-up"></i> Transações</span>
+						<h6 class="sidebar-heading d-flex justify-content-between align-items-center text-muted text-uppercase">
+							<span><i class="bi bi-arrow-down-up me-1"></i> Transações</span>
 						</h6>
 						<ul class="nav flex-column">
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.transferencia') }}"><i class="bi bi-send"></i> Realizar Transferência</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.chaves_pix') }}"><i class="bi bi-key-fill"></i> Gerenciar Chaves PIX</a>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('conta.transferencia') }}">
+									<i class="bi bi-send"></i> Transferência
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('conta.chaves_pix') }}">
+									<i class="bi bi-key-fill"></i> Chaves PIX
+								</a>
 							</li>
 						</ul>
-						<h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
-							<span><i class="bi bi-person-fill"></i> Perfil</span>
+						<h6 class="sidebar-heading d-flex justify-content-between align-items-center text-muted text-uppercase">
+							<span><i class="bi bi-person-fill me-1"></i> Perfil</span>
 						</h6>
 						<ul class="nav flex-column mb-2">
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.meu_perfil') }}"><i class="bi bi-person-vcard"></i> Meu Perfil</a></li>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('conta.meu_perfil') }}">
+									<i class="bi bi-person-vcard"></i> Meu Perfil
+								</a>
+							</li>
 						</ul>
 					</div>
 				</nav>
+
 				<main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-					<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-						<h1 class="h2">Extrato da Conta</h1>
+					<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-2 pb-2 mb-4">
+						<div>
+							<h1 class="h3 mb-1">Extrato da Conta</h1>
+							<p class="text-muted mb-0 small">Histórico cronológico de entradas e saídas da conta {{ conta.numero_conta }}.</p>
+						</div>
+						<a href="{{ url_for('conta.transferencia') }}" class="btn button-laranja mt-2 mt-md-0">
+							<i class="bi bi-send-fill me-1"></i> Nova Transferência
+						</a>
 					</div>
-					<div class="card shadow-sm mb-4">
-						<div class="card-body">
-							<h5 class="card-title text-muted">Saldo disponível</h5>
-							<h2 class="h1 mb-0">R$ {{ "%.2f" | format(conta.saldo | float) | replace('.', ',') }}</h2>
+
+					<div class="card bank-balance-card mb-4">
+						<div class="card-body py-4">
+							<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+								<div>
+									<div class="bank-balance-label mb-1">Saldo atual disponível</div>
+									<h2 class="bank-balance-value mb-0">R$ {{ conta.saldo | float | format_currency }}</h2>
+								</div>
+								<span class="bank-account-pill">
+									<i class="bi bi-bank2"></i>
+									Agência {{ conta.agencia }} &middot; Conta {{ conta.numero_conta }}
+								</span>
+							</div>
 						</div>
 					</div>
-					<div class="card shadow-sm">
-						<div class="card-header">
-							<h4 class="my-0 fw-normal">Histórico de Transações</h4>
+
+					<div class="card">
+						<div class="card-header d-flex justify-content-between align-items-center">
+							<h4 class="h6 mb-0">Histórico de Movimentações</h4>
+							<span class="badge rounded-pill text-bg-light border text-secondary">
+								{{ movimentacoes | length }} {{ 'registro' if (movimentacoes | length) == 1 else 'registros' }}
+							</span>
 						</div>
 						<div class="card-body p-0">
 							<div class="table-responsive">
-								<table class="table table-striped table-hover mb-0">
+								<table class="table table-hover mb-0">
 									<thead class="table-dark">
 										<tr>
-											<th scope="col">Data/Hora</th>
-											<th scope="col">Descrição</th>
+											<th scope="col">Data / Hora</th>
+											<th scope="col">Tipo</th>
+											<th scope="col">Detalhes</th>
 											<th scope="col" class="text-end">Valor (R$)</th>
 										</tr>
 									</thead>
 									<tbody>
 										{% if movimentacoes %}
 										{% for mov in movimentacoes %}
+										{% set is_entrada = mov.tipo in ['DEPOSITO', 'PIX RECEBIDO', 'TRANSFERENCIA_RECEBIDA'] %}
 										<tr>
-											<td>{{ mov.data_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+											<td class="text-muted tabular-nums">{{ mov.data_hora.strftime('%d/%m/%Y %H:%M') }}</td>
 											<td>
-												<strong>{{ mov.tipo }}</strong>
+												<span class="tx-pill {{ 'tx-pill-in' if is_entrada else 'tx-pill-out' }}">
+													<i class="bi {{ 'bi-arrow-down-left' if is_entrada else 'bi-arrow-up-right' }}"></i>
+													{{ mov.tipo }}
+												</span>
+											</td>
+											<td>
 												{% if mov.nome_destino %}
-												- {{ mov.nome_destino }}
+												<span class="fw-semibold">{{ mov.nome_destino }}</span>
 												{% endif %}
 												{% if mov.chave_destino %}
-												(Chave: {{ mov.chave_destino }})
+												<span class="text-muted small">{{ ' · ' if mov.nome_destino else '' }}Chave: {{ mov.chave_destino }}</span>
+												{% endif %}
+												{% if not mov.nome_destino and not mov.chave_destino %}
+												<span class="text-muted">Movimentação em conta</span>
 												{% endif %}
 											</td>
-											{% if mov.tipo == 'DEPOSITO' or mov.tipo == 'PIX RECEBIDO' %}
-											<td class="text-success text-end fw-bold">
-												+ {{ "%.2f" | format(mov.valor | float) | replace('.', ',') }}
+											<td class="text-end fw-bold tabular-nums {{ 'text-success' if is_entrada else 'text-danger' }}">
+												{{ '+' if is_entrada else '-' }} R$ {{ mov.valor | float | format_currency }}
 											</td>
-											{% else %}
-											<td class="text-danger text-end fw-bold">
-												- {{ "%.2f" | format(mov.valor | float) | replace('.', ',') }}
-											</td>
-											{% endif %}
 										</tr>
 										{% endfor %}
 										{% else %}
 										<tr>
-											<td colspan="3" class="text-center p-4 text-muted">
-												Nenhuma movimentação encontrada nos últimos dias.
+											<td colspan="4" class="text-center p-5 text-muted">
+												<i class="bi bi-inbox fs-2 d-block mb-2"></i>
+												Nenhuma movimentação encontrada até o momento.
 											</td>
 										</tr>
 										{% endif %}
@@ -125,8 +165,9 @@
 							</div>
 						</div>
 					</div>
-					<footer class="pt-5 mt-5 text-muted border-top">
-						© 2025 IFSP - Instituição Financeira de São Paulo
+
+					<footer class="dashboard-footer border-top">
+						© 2025 IFSP — Instituição Financeira de São Paulo
 					</footer>
 				</main>
 			</div>

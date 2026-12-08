@@ -41,10 +41,20 @@
 				<div class="col-md-6 d-flex align-items-center justify-content-center coluna texto">
 					<div class="form-card">
 						<form action="{{ url_for('auth.login') }}" method="POST" class="needs-validation" novalidate>
-							<h1 class="h2 mb-3 fw-bold text-center">Portal do Cliente</h1>
+							<h1 class="h2 mb-2 fw-bold text-center">Portal do Cliente</h1>
 							<p class="text-center text-muted mb-4">
 								Informe os dados de acesso à sua conta
 							</p>
+							{% with messages = get_flashed_messages(with_categories=true) %}
+							{% if messages %}
+							{% for category, message in messages %}
+							<div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+								{{ message }}
+								<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+							</div>
+							{% endfor %}
+							{% endif %}
+							{% endwith %}
 							<div class="form-floating mb-3">
 								<input 
 									type="text"

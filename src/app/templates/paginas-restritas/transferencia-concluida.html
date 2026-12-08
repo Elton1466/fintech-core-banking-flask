@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="h-100">
 	<head>
-		<title>IFSP - Sucesso!</title>
+		<title>IFSP Bank — Sucesso!</title>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
-		<link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}" type="image/x-icon/">
+		<link rel="icon" href="{{ url_for('static', filename='images/icon.png') }}" type="image/png">
 	</head>
 	<body class="d-flex flex-column h-100">
 		<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
@@ -31,7 +31,7 @@
 			</button>
 			<div class="navbar-nav w-100">
 				<div class="nav-item text-nowrap d-flex justify-content-end">
-					<span class="nav-link px-3">Olá, {{ cliente.nome }}</span>
+					<span class="nav-link px-2"><i class="bi bi-person-circle"></i> Olá, {{ cliente.nome }}</span>
 					<a class="nav-link px-3" href="{{ url_for('conta.logout') }}">Sair <i class="bi bi-box-arrow-right"></i></a>
 				</div>
 			</div>
@@ -44,7 +44,7 @@
 							<span><i class="bi bi-wallet2"></i> Conta</span>
 						</h6>
 						<ul class="nav flex-column">
-							<li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url_for('conta.area_do_cliente') }}"><i class="bi bi-cash-coin"></i> Saldo</a></li>
+							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.area_do_cliente') }}"><i class="bi bi-cash-coin"></i> Saldo</a></li>
 							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.extrato') }}"><i class="bi bi-receipt"></i> Extrato</a>
 							</li>
 						</ul>
@@ -52,8 +52,8 @@
 							<span><i class="bi bi-arrow-down-up"></i> Transações</span>
 						</h6>
 						<ul class="nav flex-column">
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.transferencia') }}"><i class="bi bi-send"></i> Realizar Transferência</a></li>
-							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.chaves_pix') }}"><i class="bi bi-key-fill"></i> Gerenciar Chaves PIX</a>
+							<li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url_for('conta.transferencia') }}"><i class="bi bi-send"></i> Transferência</a></li>
+							<li class="nav-item"><a class="nav-link" href="{{ url_for('conta.chaves_pix') }}"><i class="bi bi-key-fill"></i> Chaves PIX</a>
 							</li>
 						</ul>
 						<h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
@@ -95,7 +95,7 @@
 						<small>Se precisar de ajuda, entre em contato com nosso suporte.</small>
 					</div>
 					<footer class="pt-5 mt-5 text-muted border-top">
-						© 2025 IFSP - Instituição Financeira de São Paulo
+						© 2025 IFSP — Instituição Financeira de São Paulo
 					</footer>
 				</main>
 			</div>
