@@ -11,7 +11,7 @@ class Cliente:
     cpf: str
     rg: str
     nome: str
-    data_nascimento: date 
+    data_nascimento: date
     email: str
     salario: Decimal
     vl_patrimonio: Decimal

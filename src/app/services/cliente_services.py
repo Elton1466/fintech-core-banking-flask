@@ -37,7 +37,7 @@ def validar_login(cpf_sujo: str, senha_texto_plano: str):
 
     cpf_limpo = cpf_sujo.replace('.', '').replace('-', '')
     db = get_db()
-    cursor = db.cursor(cursor_factory=psycopg2.extras.RealDictCursor) 
+    cursor = db.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 
     try:
         query = "SELECT id, nome, cpf, senha_hash FROM clientes WHERE cpf = %s"
@@ -45,19 +45,17 @@ def validar_login(cpf_sujo: str, senha_texto_plano: str):
         dados_cliente = cursor.fetchone()
 
         if not dados_cliente:
-            print(f"Login falhou: CPF {cpf_limpo} não encontrado.")
-            return f"Login falhou: CPF {cpf_limpo} não encontrado."
+            return "CPF ou senha inválidos."
 
         senha_hash_do_banco = dados_cliente['senha_hash']
-        
+
         if check_password_hash(senha_hash_do_banco, senha_texto_plano):
             class ClienteLogin:
-                 id = dados_cliente['id']
-                 nome = dados_cliente['nome']
+                id = dados_cliente['id']
+                nome = dados_cliente['nome']
             return ClienteLogin()
         else:
-            print(f"Login falhou: Senha incorreta para CPF {cpf_limpo}.")
-            return f"Login falhou: Senha incorreta para o CPF {cpf_limpo}."
+            return "CPF ou senha inválidos."
     except Exception as e:
         print(f"Erro ao validar login: {e}")
         return "Erro interno ao validar o login."
@@ -98,14 +96,15 @@ def verificar_email_existente(email: str) -> bool:
 
 def _limpar_valor_monetario(valor_str: str):
     """
-    Converte uma string monetária (ex: 'R$ 1.500,00') 
+    Converte uma string monetária (ex: 'R$ 1.500,00' ou '1500.00')
     para um float (ex: 1500.00).
     """
     if not valor_str:
         return None
     try:
-        valor_limpo = valor_str.replace('R$', '').strip().replace('.', '')
-        valor_limpo = valor_limpo.replace(',', '.')
+        valor_limpo = str(valor_str).replace('R$', '').replace(' ', '').strip()
+        if ',' in valor_limpo:
+            valor_limpo = valor_limpo.replace('.', '').replace(',', '.')
         return float(valor_limpo)
     except (ValueError, TypeError):
         return None
@@ -132,11 +131,11 @@ def criar_cliente_completo(dados_completos: dict):
     """
     db = get_db()
     cursor = db.cursor()
-    
+
     try:
         # 1. HASH DA SENHA
         senha_hash = generate_password_hash(dados_completos['senha'])
-        
+
         # 2. Limpar dados financeiros e outros
         salario_float = _limpar_valor_monetario(dados_completos.get('salario'))
         patrimonio_float = _limpar_valor_monetario(dados_completos.get('vl_patrimonio'))
@@ -146,11 +145,11 @@ def criar_cliente_completo(dados_completos: dict):
         # 3. INSERT na tabela CLIENTES (sem telefone!)
         sql_cliente = """
             INSERT INTO clientes (
-                cpf, rg, nome, data_nascimento, email, salario, 
+                cpf, rg, nome, data_nascimento, email, salario,
                 vl_patrimonio, id_profissao, senha_hash
-            ) 
+            )
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-            RETURNING id, nome 
+            RETURNING id, nome
         """
         cursor.execute(sql_cliente, (
             dados_completos['cpf'],
@@ -161,31 +160,31 @@ def criar_cliente_completo(dados_completos: dict):
             salario_float,
             patrimonio_float,
             dados_completos.get('id_profissao'),
-            senha_hash 
+            senha_hash
         ))
-        
+
         novo_cliente_result = cursor.fetchone()
         if not novo_cliente_result:
             raise Exception("Falha ao criar cliente, não foi possível obter o ID.")
-            
+
         novo_cliente_id = novo_cliente_result[0]
         novo_cliente_nome = novo_cliente_result[1]
-        
+
         # 4. INSERT na tabela TELEFONES (Corrigido)
         sql_telefone = """
             INSERT INTO telefones (id_cliente, numero, tipo)
             VALUES (%s, %s, %s)
         """
         cursor.execute(sql_telefone, (
-            novo_cliente_id, 
+            novo_cliente_id,
             telefone_limpo,
             'celular' # Assume 'celular' como padrão
         ))
-        
+
         # 5. INSERT na tabela ENDERECOS (Corrigido)
         sql_endereco = """
             INSERT INTO enderecos (
-                id_cliente, rua, numero, bairro, cidade, 
+                id_cliente, rua, numero, bairro, cidade,
                 estado, cep, complemento
             )
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
@@ -200,21 +199,21 @@ def criar_cliente_completo(dados_completos: dict):
             cep_limpo, # Salva o CEP limpo
             dados_completos.get('complemento')
         ))
-        
+
         # 6. INSERT na tabela CONTAS
         agencia = '0001'
         numero_conta = f"{random.randint(100000, 999999)}-{random.randint(0, 9)}"
-        
+
         sql_conta = """
             INSERT INTO contas (
                 id_cliente, agencia, numero_conta, tipo, saldo, estado
-            ) 
+            )
             VALUES (%s, %s, %s, %s, %s, %s)
         """
         cursor.execute(sql_conta, (
-            novo_cliente_id, 
-            agencia, 
-            numero_conta, 
+            novo_cliente_id,
+            agencia,
+            numero_conta,
             'corrente', # Valor padrão
             0.00,       # Saldo inicial
             'ativa'     # Valor padrão
@@ -222,19 +221,19 @@ def criar_cliente_completo(dados_completos: dict):
 
         # 7. Se tudo deu certo, COMITA a transação
         db.commit()
-        
+
         # 8. Retorna os dados do novo cliente para a rota (para o login)
         class ClienteStub:
             id = novo_cliente_id
             nome = novo_cliente_nome
-            
+
         return ClienteStub
 
     except Exception as e:
         # 8. Se algo deu errado, desfaz tudo (ROLLBACK)
         db.rollback()
         print(f"Erro na transação de cadastro: {e}")
-        raise Exception(f"Erro ao salvar dados: {e}") 
+        raise Exception(f"Erro ao salvar dados: {e}")
     finally:
         cursor.close()
 
@@ -244,7 +243,7 @@ def atualizar_perfil_completo(id_cliente: int, dados_formulario):
     """
     db = get_db()
     cursor = db.cursor()
-    
+
     try:
         # 1. Limpar os dados do formulário
         salario_float = _limpar_valor_monetario(dados_formulario.get('salario'))
@@ -254,8 +253,8 @@ def atualizar_perfil_completo(id_cliente: int, dados_formulario):
         # 2. UPDATE na tabela CLIENTES
         # (Atualiza apenas campos que podem ser mudados no perfil)
         sql_cliente = """
-            UPDATE clientes 
-            SET email = %s, 
+            UPDATE clientes
+            SET email = %s,
                 salario = %s,
                 id_profissao = %s
             WHERE id = %s
@@ -266,29 +265,29 @@ def atualizar_perfil_completo(id_cliente: int, dados_formulario):
             dados_formulario.get('id_profissao'),
             id_cliente
         ))
-        
+
         # 3. UPDATE na tabela TELEFONES
         # (Assume que o cliente só tem um celular para atualizar)
         sql_telefone = """
-            UPDATE telefones 
-            SET numero = %s 
+            UPDATE telefones
+            SET numero = %s
             WHERE id_cliente = %s AND tipo = 'celular'
         """
         cursor.execute(sql_telefone, (
             telefone_limpo,
             id_cliente
         ))
-        
+
         # 4. UPDATE na tabela ENDERECOS
         # (Assume que o cliente só tem um endereço para atualizar)
         sql_endereco = """
-            UPDATE enderecos 
-            SET rua = %s, 
-                numero = %s, 
-                bairro = %s, 
-                cidade = %s, 
-                estado = %s, 
-                cep = %s, 
+            UPDATE enderecos
+            SET rua = %s,
+                numero = %s,
+                bairro = %s,
+                cidade = %s,
+                estado = %s,
+                cep = %s,
                 complemento = %s
             WHERE id_cliente = %s
         """
@@ -305,13 +304,13 @@ def atualizar_perfil_completo(id_cliente: int, dados_formulario):
 
         # 5. Se tudo deu certo, COMITA a transação
         db.commit()
+        return {"sucesso": True, "mensagem": "Perfil atualizado com sucesso."}
 
     except Exception as e:
         # 6. Se algo deu errado, desfaz tudo (ROLLBACK)
         db.rollback()
         print(f"Erro na transação de atualização de perfil: {e}", flush=True)
-        # Re-levanta o erro para a rota (conta_routes) poder pegá-lo
-        raise Exception(f"Erro ao salvar dados: {e}") 
+        return {"sucesso": False, "mensagem": f"Erro ao salvar dados: {e}"}
     finally:
         cursor.close()
 
@@ -323,14 +322,14 @@ def excluir_cliente_completo(id_cliente: int):
     """
     db = get_db()
     cursor = db.cursor()
-    
+
     try:
         # 1. Obter o ID da conta do cliente
         cursor.execute("SELECT id FROM contas WHERE id_cliente = %s", (id_cliente,))
         resultado_conta = cursor.fetchone()
         if not resultado_conta:
              # O cliente não tem conta, podemos pular para o final
-             id_conta = None 
+             id_conta = None
         else:
              id_conta = resultado_conta[0]
 
@@ -351,15 +350,15 @@ def excluir_cliente_completo(id_cliente: int):
 
         # 4. DELETE final na tabela 'clientes'
         cursor.execute("DELETE FROM clientes WHERE id = %s", (id_cliente,))
-        
+
         # 5. Confirma a transação
         db.commit()
-        
+        return {"sucesso": True, "mensagem": "Conta excluída com sucesso."}
+
     except Exception as e:
         db.rollback()
         print(f"ERRO CRÍTICO NA EXCLUSÃO DE CONTA: {e}", flush=True)
-        # Re-lança o erro para a rota (conta_routes) tratar
-        raise Exception("Falha ao excluir a conta devido a um erro interno.")
+        return {"sucesso": False, "mensagem": "Falha ao excluir a conta devido a um erro interno."}
     finally:
         cursor.close()
 
@@ -374,10 +373,10 @@ def verificar_senha_autorizacao(id_cliente: int, senha_texto: str) -> bool:
         query = "SELECT senha_hash FROM clientes WHERE id = %s"
         cursor.execute(query, (id_cliente,))
         resultado = cursor.fetchone()
-        
+
         if not resultado:
             return False
-            
+
         return check_password_hash(resultado['senha_hash'], senha_texto.strip())
     except Exception as e:
         print(f"Erro ao verificar senha: {e}", flush=True)

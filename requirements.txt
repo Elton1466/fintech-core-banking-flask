@@ -1,5 +1,6 @@
-Flask # Framework necessário para a aplicação web
-psycopg2-binary # Conector para o banco de dados
-python-dotenv # Gerenciador de segredos
-Flask-Cors # Comunicação do front-end com o back-end
-gunicorn # garante que a aplicação consiga atender a vários usuários ao mesmo tempo de forma estável e segura
+Flask>=3.1.0,<4.0.0
+Flask-Cors>=5.0.0,<7.0.0
+gunicorn>=23.0.0,<24.0.0
+psycopg2-binary>=2.9.10,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+Werkzeug>=3.1.0,<4.0.0

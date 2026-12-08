@@ -4,7 +4,7 @@ bp = Blueprint('home', __name__)
 
 @bp.route('/')
 def index():
-    return render_template('index.html') 
+    return render_template('index.html')
 
 @bp.route('/faq')
 def faq():
@@ -13,7 +13,7 @@ def faq():
 @bp.route('/sobre-nos')
 def sobre_nos():
     return render_template('sobre-nos.html')
-    
+
 @bp.route('/seguranca')
 def seguranca():
     return render_template('seguranca.html')

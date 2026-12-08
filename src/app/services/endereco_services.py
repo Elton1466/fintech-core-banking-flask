@@ -13,12 +13,12 @@ def get_endereco_by_cliente_id(id_cliente: int) -> Endereco | None:
         query = "SELECT * FROM enderecos WHERE id_cliente = %s LIMIT 1"
         cursor.execute(query, (id_cliente,))
         resultado = cursor.fetchone()
-        
+
         if resultado is None:
             return None
         else:
             return Endereco(**resultado)
-            
+
     except Exception as e:
         print(f"Erro ao buscar endereço: {e}", flush=True)
         return None

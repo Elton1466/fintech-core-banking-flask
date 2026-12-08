@@ -11,7 +11,7 @@ class Conta:
     agencia: str
     numero_conta: str
     tipo: str
-    saldo: Decimal  
+    saldo: Decimal
     data_hora_abertura: datetime
     estado: str
     id_cliente: int

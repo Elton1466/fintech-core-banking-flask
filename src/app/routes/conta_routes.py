@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, request, redirect, url_for, session, flash, jsonify
+from flask import render_template, Blueprint, request, redirect, url_for, session, flash
 from decimal import Decimal
 from src.app.data_classes.pix import PIX
 from src.app.data_classes.ted import TED
@@ -13,15 +13,15 @@ def converter_valor(valor_bruto):
     """
     try:
         valor_str = str(valor_bruto).replace('R$', '').replace(' ', '').strip()
-        
+
         # Lógica para detectar formato BR (1.000,00)
         if ',' in valor_str:
             # Se tem vírgula, assume que é decimal
             # Remove pontos de milhar e troca vírgula por ponto
             valor_str = valor_str.replace('.', '').replace(',', '.')
-        
+
         # Se não tem vírgula, assume formato padrão (1000.50) e não faz nada
-        
+
         print(f"DEBUG - Convertendo: '{valor_bruto}' -> '{valor_str}'", flush=True)
         return Decimal(valor_str)
     except Exception as e:
@@ -35,7 +35,7 @@ def converter_valor(valor_bruto):
 @bp.route('/area-do-cliente')
 def area_do_cliente():
     user_id = session.get('user_id')
-    
+
     if not user_id:
         flash('Você precisa estar logado para acessar esta página.', 'warning')
         return redirect(url_for('auth.login'))
@@ -45,7 +45,7 @@ def area_do_cliente():
         cliente = cliente_services.get_cliente(user_id)
         # 2. Busca os dados da conta
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        
+
         if not cliente or not conta:
             session.pop('user_id', None)
             flash('Usuário ou conta não encontrados.', 'danger')
@@ -55,9 +55,9 @@ def area_do_cliente():
         return render_template(
             'paginas-restritas/area-do-cliente.html',
             cliente=cliente,
-            conta=conta 
+            conta=conta
         )
-        
+
     except Exception as e:
         print(f"Erro ao carregar dados do cliente/conta: {e}", flush=True)
         flash('Ocorreu um erro ao carregar seus dados.', 'danger')
@@ -79,17 +79,17 @@ def extrato():
     if not user_id:
         flash('Você precisa estar logado para acessar esta página.', 'warning')
         return redirect(url_for('auth.login'))
-    
+
     try:
         cliente = cliente_services.get_cliente(user_id)
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        
+
         if not cliente or not conta:
              return redirect(url_for('auth.login'))
-             
+
         # Busca as movimentações reais
         movimentacoes = movimentacao_services.listar_movimentacoes_por_conta(conta.id)
-        
+
         return render_template(
             'paginas-restritas/extrato-cliente.html',
             cliente=cliente,
@@ -110,17 +110,17 @@ def transferencia():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('auth.login'))
-    
+
     try:
         cliente = cliente_services.get_cliente(user_id)
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        
+
         if not cliente or not conta:
             return redirect(url_for('auth.login'))
-            
+
         return render_template(
-            'paginas-restritas/realizar-transferencia.html', 
-            cliente=cliente, 
+            'paginas-restritas/realizar-transferencia.html',
+            cliente=cliente,
             conta=conta
         )
     except Exception as e:
@@ -134,41 +134,41 @@ def validar_pix():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('auth.login'))
-    
+
     try:
         # Obter dados do formulário - REMOVIDO: descricao
         chave_destino = request.form.get('chave_destino')
         valor = request.form.get('valor')
         # REMOVIDO: descricao = request.form.get('descricao', '')
-        
+
         # Validações básicas
         if not all([chave_destino, valor]):
             flash('Todos os campos são obrigatórios.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Converter valor
         valor_decimal = converter_valor(valor)
-        
+
         # Validar limites
         if valor_decimal > Decimal('5000.00'):
             flash('Valor máximo para PIX é R$ 5.000,00.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         if valor_decimal <= Decimal('0'):
             flash('O valor deve ser positivo.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Buscar conta do usuário
         conta_origem = conta_services.get_conta_by_cliente_id(user_id)
         if not conta_origem:
             flash('Conta não encontrada.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Verificar saldo
         if conta_origem.saldo < valor_decimal:
             flash('Saldo insuficiente.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Armazenar dados na sessão para próxima etapa - REMOVIDO: descricao
         dados_pix = {
             'tipo_transacao': 'PIX',
@@ -177,14 +177,14 @@ def validar_pix():
             # REMOVIDO: 'descricao': descricao
         }
         session['transacao_pendente'] = dados_pix
-        
+
         cliente = cliente_services.get_cliente(user_id)
         return render_template(
-            'paginas-restritas/transferencia-Pix-senha.html', 
-            cliente=cliente, 
+            'paginas-restritas/transferencia-Pix-senha.html',
+            cliente=cliente,
             dados=dados_pix
         )
-            
+
     except ValueError as ve:
         flash(f'Erro no valor: {str(ve)}', 'danger')
         return redirect(url_for('conta.transferencia'))
@@ -199,7 +199,7 @@ def validar_ted():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('auth.login'))
-    
+
     try:
         # Obter dados do formulário
         instituicao_destino = request.form.get('instituicao_destino')
@@ -209,40 +209,40 @@ def validar_ted():
         nome_destino = request.form.get('nome_destino')
         cpf_cnpj_destino = request.form.get('cpf_cnpj_destino')
         valor = request.form.get('valor')
-        
+
         # Validações básicas
         campos_obrigatorios = [
             instituicao_destino, agencia_destino, num_conta_destino,
             tipo_conta_destino, nome_destino, cpf_cnpj_destino, valor
         ]
-        
+
         if not all(campos_obrigatorios):
             flash('Todos os campos são obrigatórios.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Converter valor
         valor_decimal = converter_valor(valor)
-        
+
         # Validar limites
         if valor_decimal > Decimal('10000.00'):
             flash('Valor máximo para TED é R$ 10.000,00.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         if valor_decimal < Decimal('1.00'):
             flash('Valor mínimo para TED é R$ 1,00.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Buscar conta do usuário
         conta_origem = conta_services.get_conta_by_cliente_id(user_id)
         if not conta_origem:
             flash('Conta não encontrada.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Verificar saldo
         if conta_origem.saldo < valor_decimal:
             flash('Saldo insuficiente.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # Armazenar dados na sessão para próxima etapa
         dados_ted = {
             'tipo_transacao': 'TED',
@@ -255,14 +255,14 @@ def validar_ted():
             'valor': str(valor_decimal)
         }
         session['transacao_pendente'] = dados_ted
-        
+
         cliente = cliente_services.get_cliente(user_id)
         return render_template(
-            'paginas-restritas/transferencia-TED-senha.html', 
-            cliente=cliente, 
+            'paginas-restritas/transferencia-TED-senha.html',
+            cliente=cliente,
             dados=dados_ted
         )
-            
+
     except ValueError as ve:
         flash(f'Erro no valor: {str(ve)}', 'danger')
         return redirect(url_for('conta.transferencia'))
@@ -290,17 +290,17 @@ def confirmar_transferencia():
         if not cliente_services.verificar_senha_autorizacao(user_id, senha_digitada):
             flash('Senha incorreta. Transação cancelada.', 'danger')
             cliente = cliente_services.get_cliente(user_id)
-            
+
             if dados['tipo_transacao'] == 'TED':
                 return render_template(
-                    'paginas-restritas/transferencia-TED-senha.html', 
-                    cliente=cliente, 
+                    'paginas-restritas/transferencia-TED-senha.html',
+                    cliente=cliente,
                     dados=dados
                 )
             elif dados['tipo_transacao'] == 'PIX':
                 return render_template(
-                    'paginas-restritas/transferencia-Pix-senha.html', 
-                    cliente=cliente, 
+                    'paginas-restritas/transferencia-Pix-senha.html',
+                    cliente=cliente,
                     dados=dados
                 )
 
@@ -309,10 +309,10 @@ def confirmar_transferencia():
         if not conta:
             flash('Conta não encontrada.', 'danger')
             return redirect(url_for('conta.transferencia'))
-        
+
         # 3. Converter valor
         valor_decimal = Decimal(dados['valor'])
-        
+
         # 4. Executar transferência
         if dados['tipo_transacao'] == 'TED':
             obj_ted = TED(
@@ -325,7 +325,7 @@ def confirmar_transferencia():
                 cpf_cnpj_destino=dados['cpf_cnpj_destino']
             )
             resultado = ted_services.realizar_ted(conta.id, obj_ted)
-        
+
         elif dados['tipo_transacao'] == 'PIX':
             obj_pix = PIX(
                 valor=valor_decimal,
@@ -352,16 +352,16 @@ def transferencia_concluida():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('auth.login'))
-    
+
     try:
         cliente = cliente_services.get_cliente(user_id)
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        
+
         if not cliente or not conta:
             return redirect(url_for('auth.login'))
-            
+
         return render_template(
-            'paginas-restritas/transferencia-concluida.html', 
+            'paginas-restritas/transferencia-concluida.html',
             cliente=cliente,
             conta=conta
         )
@@ -374,12 +374,14 @@ def transferencia_concluida():
 @bp.route('/sacar', methods=['POST'])
 def sacar():
     user_id = session.get('user_id')
-    if not user_id: return redirect(url_for('auth.login'))
-    
+    if not user_id:
+        return redirect(url_for('auth.login'))
+
     try:
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        if not conta: raise ValueError("Conta não encontrada.")
-        
+        if not conta:
+            raise ValueError("Conta não encontrada.")
+
         # O valor é pego do formulário
         valor_bruto = request.form.get('valor_saque')
         valor_decimal = converter_valor(valor_bruto)
@@ -398,7 +400,7 @@ def sacar():
         print(f"Erro ao processar saque: {e}", flush=True)
         flash('Erro ao processar o saque. Verifique o valor ou tente mais tarde.', 'danger')
         return redirect(url_for('conta.area_do_cliente'))
-    
+
 # ==========================
 # CHAVES PIX
 # ==========================
@@ -409,20 +411,20 @@ def chaves_pix():
     if not user_id:
         flash('Você precisa estar logado para acessar esta página.', 'warning')
         return redirect(url_for('auth.login'))
-    
+
     try:
         cliente = cliente_services.get_cliente(user_id)
         conta = conta_services.get_conta_by_cliente_id(user_id)
-        
+
         if not cliente or not conta:
              return redirect(url_for('auth.login'))
 
         # LÓGICA DO POST (CADASTRAR CHAVE)
         if request.method == 'POST':
             tipo_chave = request.form.get('tipo')
-            
+
             valor_chave = None
-            
+
             # Define o valor da chave baseado no tipo escolhido
             if tipo_chave == 'cpf':
                 valor_chave = cliente.cpf
@@ -438,7 +440,7 @@ def chaves_pix():
                     return redirect(url_for('conta.chaves_pix'))
             elif tipo_chave == 'aleatoria':
                 valor_chave = None  # O service vai gerar automaticamente
-            
+
             try:
                 resultado = chave_pix_services.criar_chave_pix(conta.id, tipo_chave, valor_chave)
                 if resultado['sucesso']:
@@ -447,12 +449,12 @@ def chaves_pix():
                     flash(f'Erro ao cadastrar chave: {resultado["mensagem"]}', 'danger')
             except Exception as e:
                 flash(f'Erro ao cadastrar chave: {str(e)}', 'danger')
-                
+
             return redirect(url_for('conta.chaves_pix'))
 
         # LÓGICA DO GET (LISTAR CHAVES)
         lista_chaves = chave_pix_services.listar_chaves_por_conta(conta.id)
-        
+
         return render_template(
             'paginas-restritas/chaves-pix.html',
             cliente=cliente,
@@ -479,12 +481,12 @@ def excluir_chave_pix(id_chave):
             return redirect(url_for('conta.chaves_pix'))
 
         resultado = chave_pix_services.excluir_chave_pix(id_chave, conta.id)
-        
+
         if resultado['sucesso']:
             flash('Chave PIX excluída com sucesso!', 'success')
         else:
             flash(f'Erro ao excluir chave: {resultado["mensagem"]}', 'danger')
-            
+
         return redirect(url_for('conta.chaves_pix'))
 
     except Exception as e:
@@ -501,18 +503,18 @@ def meu_perfil():
     if not user_id:
         flash('Você precisa estar logado para acessar esta página.', 'warning')
         return redirect(url_for('auth.login'))
-    
+
     try:
         if request.method == 'POST':
             try:
                 dados_formulario = request.form
                 resultado = cliente_services.atualizar_perfil_completo(user_id, dados_formulario)
-                
+
                 if resultado['sucesso']:
                     flash('Dados atualizados com sucesso!', 'success')
                 else:
                     flash(f'Erro ao atualizar dados: {resultado["mensagem"]}', 'danger')
-                    
+
                 return redirect(url_for('conta.meu_perfil'))
             except Exception as e:
                 flash(f'Erro ao atualizar dados: {str(e)}', 'danger')
@@ -557,7 +559,7 @@ def deletar_conta():
         return redirect(url_for('auth.login'))
 
     senha_digitada = request.form.get('senha_confirmacao')
-    
+
     try:
         # 1. Verifica Senha
         if not cliente_services.verificar_senha_autorizacao(user_id, senha_digitada):
@@ -566,7 +568,7 @@ def deletar_conta():
 
         # 2. Exclui em Cascata
         resultado = cliente_services.excluir_cliente_completo(user_id)
-        
+
         if resultado['sucesso']:
             # 3. Desloga e redireciona
             session.pop('user_id', None)
@@ -575,7 +577,7 @@ def deletar_conta():
         else:
             flash(f'Erro ao excluir conta: {resultado["mensagem"]}', 'danger')
             return redirect(url_for('conta.meu_perfil'))
-        
+
     except ValueError as ve:
         flash(f'Erro de segurança: {str(ve)}', 'warning')
         return redirect(url_for('conta.meu_perfil'))

@@ -14,7 +14,7 @@ def get_telefone_by_cliente_id(id_cliente: int) -> Telefone | None:
         query = "SELECT * FROM telefones WHERE id_cliente = %s AND tipo = 'celular' LIMIT 1"
         cursor.execute(query, (id_cliente,))
         resultado = cursor.fetchone()
-        
+
         if resultado is None:
             # Se não achar celular, busca qualquer um
             query = "SELECT * FROM telefones WHERE id_cliente = %s LIMIT 1"
@@ -25,7 +25,7 @@ def get_telefone_by_cliente_id(id_cliente: int) -> Telefone | None:
             return None
         else:
             return Telefone(**resultado)
-            
+
     except Exception as e:
         print(f"Erro ao buscar telefone: {e}", flush=True)
         return None

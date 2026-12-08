@@ -241,3 +241,20 @@ BEGIN
     RETURN TRUE;
 END;
 $$ LANGUAGE plpgsql;
+
+-- ==========================================================
+-- 5. SEED DATA (Profissões iniciais)
+-- ==========================================================
+
+INSERT INTO profissoes (nome) VALUES
+    ('Analista de Sistemas'),
+    ('Engenheiro de Software'),
+    ('Cientista de Dados'),
+    ('Administrador'),
+    ('Contador'),
+    ('Advogado'),
+    ('Médico'),
+    ('Professor'),
+    ('Estudante'),
+    ('Autônomo')
+ON CONFLICT (nome) DO NOTHING;
