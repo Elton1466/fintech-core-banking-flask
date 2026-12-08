@@ -27,7 +27,7 @@ jobs:
           pip install -r requirements.txt pytest ruff
 
       - name: Run Ruff linter
-        run: ruff check config.py run.py src tests
+        run: ruff check api config.py init_db.py run.py src tests
 
       - name: Run Pytest suite
         run: pytest

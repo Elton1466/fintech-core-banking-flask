@@ -99,6 +99,11 @@ pytest
 python run.py
 ```
 
+#### Deploying to Vercel (Serverless Flask + Neon/Supabase PostgreSQL)
+1. Provision a free PostgreSQL 16 database on [Neon](https://neon.tech/) or [Supabase](https://supabase.com/) (or connect **Neon Postgres** directly via Vercel Storage).
+2. Apply the schema once: `DATABASE_URL="postgresql://..." python init_db.py` (or run [`schema.sql`](schema.sql) in the Neon/Supabase SQL Editor).
+3. Import this repository into Vercel (uses [`vercel.json`](vercel.json) + [`api/index.py`](api/index.py)) and configure `DATABASE_URL` (or `POSTGRES_URL`) and `SECRET_KEY` in Environment Variables.
+
 ### Academic Context & Contributors
 
 Developed for the **Database Systems** (*Banco de Dados*) course in the B.Sc. in Information Systems program at **IFSP — Campus São Paulo**, in collaboration with:
